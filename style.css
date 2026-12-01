@@ -1,0 +1,327 @@
+:root {
+    --bg-body: #121316;
+    --bg-surface: #1c1e24;
+    --bg-surface-2: #252830;
+    --primary: #f59e0b;
+    --primary-hover: #d97706;
+    --text-main: #f4f4f5;
+    --text-muted: #a1a1aa;
+    --border: #2e313b;
+    --success: #10b981;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.5; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 18px; }
+.hidden { display: none !important; }
+
+/* NAVBAR */
+.navbar { background: rgba(18, 19, 22, 0.96); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+.nav-top { border-bottom: 1px solid var(--border); padding: 12px 0; }
+.nav-top-inner { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-main); }
+.logo img { height: 38px; border-radius: 8px; }
+.logo-text { font-weight: 800; font-size: 1.3rem; }
+.logo-text span span { color: var(--primary); }
+
+.search-box { flex: 1; max-width: 480px; position: relative; }
+.search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+.search-box input { width: 100%; padding: 9px 15px 9px 38px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text-main); outline: none; }
+.search-box input:focus { border-color: var(--primary); }
+
+.nav-right-actions { display: flex; align-items: center; gap: 10px; }
+.btn-outline { background: transparent; color: var(--text-main); border: 1px solid var(--border); padding: 7px 14px; border-radius: 8px; text-decoration: none; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #000; border: none; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.btn-primary:hover { background: var(--primary-hover); }
+
+.nav-bottom { padding: 10px 0; overflow-x: auto; }
+.nav-bottom-inner { display: flex; gap: 24px; white-space: nowrap; }
+.nav-menu { color: var(--text-muted); text-decoration: none; font-size: 0.88rem; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+.nav-menu:hover, .nav-menu.active { color: var(--primary); }
+
+/* BANNER */
+.banner-slider { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+.banner-slider .slide { display: none; }
+.banner-slider .slide.active { display: block; }
+.banner-slider img { width: 100%; height: 340px; object-fit: cover; display: block; }
+.slider-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(18, 19, 22, 0.75); color: #fff; border: 1px solid var(--border); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; }
+.slider-btn:hover { background: var(--primary); color: #000; }
+.slider-btn.prev { left: 14px; }
+.slider-btn.next { right: 14px; }
+
+/* SECTIONS & CARDS */
+.section-block { margin: 36px 0; }
+.section-title h2 { font-size: 1.3rem; font-weight: 800; }
+.section-title p { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px; }
+
+.popular-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
+.popular-card { background: linear-gradient(145deg, var(--bg-surface), var(--bg-surface-2)); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; transition: 0.2s; }
+.popular-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+.popular-card img { width: 62px; height: 62px; border-radius: 10px; object-fit: cover; }
+
+.category-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 16px; }
+.cat-pill { background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border); padding: 8px 18px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+.cat-pill.active, .cat-pill:hover { background: var(--primary); color: #000; border-color: var(--primary); }
+
+.games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 18px; }
+.game-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; text-decoration: none; color: inherit; transition: 0.2s; display: block; }
+.game-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+.game-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+.game-card-overlay { padding: 12px; }
+.game-card-overlay h3 { font-size: 0.92rem; font-weight: 700; }
+.game-card-overlay p { font-size: 0.76rem; color: var(--text-muted); }
+
+/* ORDER PAGE */
+.order-layout { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
+.game-info-card, .step-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+.game-info-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.game-info-top img { width: 85px; height: 85px; border-radius: 12px; object-fit: cover; }
+.badge-publisher { display: inline-block; background: rgba(245, 158, 11, 0.15); color: var(--primary); padding: 3px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; margin-top: 4px; }
+.service-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.service-badges span { background: var(--bg-surface-2); padding: 5px 10px; border-radius: 6px; font-size: 0.75rem; color: var(--text-muted); }
+.service-badges i { color: var(--primary); }
+
+.step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.step-num { background: var(--primary); color: #000; font-weight: 800; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+.input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.input-group { display: flex; flex-direction: column; gap: 6px; }
+.input-group label { font-size: 0.82rem; color: var(--text-muted); }
+.input-group input, .input-group select { padding: 11px 13px; background: var(--bg-body); border: 1px solid var(--border); border-radius: 8px; color: var(--text-main); outline: none; }
+.input-group input:focus { border-color: var(--primary); }
+
+.nominal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+.nominal-item { background: var(--bg-body); border: 1px solid var(--border); border-radius: 10px; padding: 13px; cursor: pointer; }
+.nominal-item:hover, .nominal-item.selected { border-color: var(--primary); background: rgba(245, 158, 11, 0.1); }
+.nominal-item h4 { font-size: 0.88rem; margin-bottom: 4px; }
+.nominal-item span { color: var(--primary); font-weight: 700; font-size: 0.86rem; }
+
+.payment-list { display: flex; flex-direction: column; gap: 10px; }
+.payment-item { background: var(--bg-body); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+.payment-item:hover, .payment-item.selected { border-color: var(--primary); background: rgba(245, 158, 11, 0.1); }
+.payment-left { display: flex; align-items: center; gap: 12px; }
+.payment-left img { height: 26px; width: 56px; object-fit: contain; background: #fff; padding: 2px 5px; border-radius: 4px; }
+.payment-price { font-weight: 700; color: var(--primary); }
+
+.checkout-bar { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.btn-lg { padding: 13px 26px; font-size: 0.95rem; }
+
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 18px; }
+.modal-content { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; max-width: 450px; width: 100%; padding: 24px; position: relative; }
+.close-modal { position: absolute; right: 18px; top: 14px; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+.invoice-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; }
+
+footer { border-top: 1px solid var(--border); padding: 20px 0; text-align: center; color: var(--text-muted); font-size: 0.84rem; margin-top: 50px; }
+
+@media (max-width: 850px) {
+    .order-layout { grid-template-columns: 1fr; }
+    .banner-slider img { height: 200px; }
+}
+/* KARTU POPULER FULL GAMBAR (TANPA TEKS) */
+.popular-card.popular-full-img {
+    padding: 0;
+    height: 110px;
+    border-radius: 14px;
+    overflow: hidden;
+    display: block;
+}
+
+.popular-card.popular-full-img img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    display: block;
+}
+/* =========================================
+   PERBAIKAN RESPONSIVE KHUSUS LAYAR HP (PORTRAIT)
+   ========================================= */
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+@media (max-width: 640px) {
+    .container {
+        padding: 0 12px;
+    }
+
+    /* 1. Rapikan Baris Atas Navbar (Logo di kiri, Tombol di kanan, Search turun ke bawah) */
+    .nav-top {
+        padding: 10px 0;
+    }
+
+    .nav-top-inner {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .logo img {
+        height: 30px;
+    }
+
+    .logo-text {
+        font-size: 1.05rem;
+    }
+
+    .nav-right-actions {
+        margin-left: auto;
+        gap: 6px;
+    }
+
+    .nav-right-actions .btn-outline,
+    .nav-right-actions .btn-primary {
+        padding: 6px 10px;
+        font-size: 0.76rem;
+        white-space: nowrap;
+    }
+
+    /* Search Box Full Width di Baris Kedua */
+    .search-box {
+        order: 3;
+        flex: 1 1 100%;
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .search-box input {
+        padding: 8px 12px 8px 36px;
+        font-size: 0.84rem;
+    }
+
+    /* 2. Sembunyikan Scrollbar Kasar di Menu Bawah & Perkecil Ukuran Font */
+    .nav-bottom {
+        padding: 8px 0;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .nav-bottom::-webkit-scrollbar {
+        display: none;
+    }
+
+    .nav-bottom-inner {
+        gap: 16px;
+    }
+
+    .nav-menu {
+        font-size: 0.8rem;
+    }
+
+    /* 3. Perbaiki Ukuran Banner Utama di Layar HP */
+    .banner-slider {
+        margin-top: 14px;
+        border-radius: 12px;
+    }
+
+    .banner-slider img {
+        height: 155px;
+        object-fit: cover;
+    }
+
+    .slider-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 0.75rem;
+    }
+
+    /* 4. Ubah Populer Sekarang & Grid Game Jadi 2-3 Kolom Rapi (Tidak Memanjang ke Bawah) */
+    .section-block {
+        margin: 24px 0;
+    }
+
+    .section-title h2 {
+        font-size: 1.05rem;
+    }
+
+    .section-title p {
+        font-size: 0.78rem;
+        margin-bottom: 12px;
+    }
+
+    .popular-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .popular-card.popular-full-img {
+        height: 68px;
+        border-radius: 10px;
+    }
+
+    /* Jika masih memakai kartu ikon + teks */
+    .popular-card {
+        padding: 8px;
+        gap: 8px;
+    }
+
+    .popular-card img {
+        width: 44px;
+        height: 44px;
+    }
+
+    .popular-card h4 {
+        font-size: 0.8rem;
+    }
+
+    .popular-card span {
+        font-size: 0.7rem;
+    }
+
+    /* Tab Kategori Tanpa Scrollbar Kasar */
+    .category-scroll {
+        gap: 8px;
+        padding-bottom: 6px;
+        scrollbar-width: none;
+    }
+
+    .category-scroll::-webkit-scrollbar {
+        display: none;
+    }
+
+    .cat-pill {
+        padding: 6px 12px;
+        font-size: 0.78rem;
+    }
+
+    /* Katalog Game 3 Kolom di Layar HP */
+    .games-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+
+    .game-card {
+        border-radius: 10px;
+    }
+
+    .game-card-overlay {
+        padding: 8px;
+    }
+
+    .game-card-overlay h3 {
+        font-size: 0.78rem;
+        line-height: 1.25;
+    }
+
+    .game-card-overlay p {
+        font-size: 0.68rem;
+    }
+
+    /* 5. Rapikan Form Order di Layar HP */
+    .input-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .nominal-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .checkout-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        text-align: center;
+    }
+}

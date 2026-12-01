@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAPTENPEDIA - Top Up Game Termurah & Sahabat Para Gamers</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-top">
+            <div class="container nav-top-inner">
+                <a href="index.html" class="logo">
+                    <img src="images/logo.png" alt="Kaptenpedia" onerror="this.src='https://via.placeholder.com/40x40/f59e0b/000000?text=KP'">
+                    <div class="logo-text"><span>KAPTEN<span>PEDIA</span></span></div>
+                </a>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Cari Game atau Voucher..." onkeyup="cariGame()">
+                </div>
+                <div class="nav-right-actions">
+                    <a href="admin.html" class="btn-outline"><i class="fas fa-user-shield"></i> Admin</a>
+                    <a href="login.html" class="btn-primary">Masuk / Daftar</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-bottom">
+            <div class="container nav-bottom-inner">
+                <a href="index.html" class="nav-menu active"><i class="fas fa-gamepad"></i> Topup</a>
+                <a href="cek-transaksi.html" class="nav-menu"><i class="fas fa-search-dollar"></i> Cek Transaksi</a>
+                <a href="leaderboard.html" class="nav-menu"><i class="fas fa-trophy"></i> Leaderboard</a>
+                <a href="kalkulator.html" class="nav-menu"><i class="fas fa-calculator"></i> Kalkulator MLBB</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- BANNER SLIDER -->
+        <section class="banner-slider" style="margin-top:22px;">
+            <div class="slide active"><img src="images/banner1.jpg" alt="Banner 1" onerror="this.src='https://via.placeholder.com/1200x360/18181b/f59e0b?text=KAPTENPEDIA+-+TOP+UP+GAMES+NO.1+TERMURAH'"></div>
+            <div class="slide"><img src="images/banner2.jpg" alt="Banner 2" onerror="this.src='https://via.placeholder.com/1200x360/1e1b4b/f59e0b?text=FLASH+SALE+WEEKLY+DIAMOND+PASS'"></div>
+            <div class="slide"><img src="images/banner3.jpg" alt="Banner 3" onerror="this.src='https://via.placeholder.com/1200x360/09090b/10b981?text=JOKI+RANK+MLBB+%26+JASA+MABAR+PUSH'"></div>
+            <button class="slider-btn prev" onclick="gantiSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+            <button class="slider-btn next" onclick="gantiSlide(1)"><i class="fas fa-chevron-right"></i></button>
+        </section>
+
+        <!-- POPULER SEKARANG -->
+        <section class="section-block">
+            <div class="section-title">
+                <h2>🔥 POPULER SEKARANG!</h2>
+                <p>Berikut adalah beberapa produk yang paling populer saat ini.</p>
+            </div>
+            <div class="popular-grid" id="popularGrid"></div>
+        </section>
+
+        <!-- KATEGORI & DAFTAR GAME -->
+        <section class="section-block">
+            <div class="category-scroll">
+                <button class="cat-pill active" onclick="filterKategori('all', this)">Semua Games</button>
+                <button class="cat-pill" onclick="filterKategori('mlbb-spec', this)">Specialist MLBB</button>
+                <button class="cat-pill" onclick="filterKategori('ff-spec', this)">Specialist Free Fire</button>
+                <button class="cat-pill" onclick="filterKategori('pubgm-spec', this)">Specialist PUBGM</button>
+                <button class="cat-pill" onclick="filterKategori('hok-spec', this)">Specialist HOK</button>
+                <button class="cat-pill" onclick="filterKategori('voucher', this)">Voucher</button>
+            </div>
+            <div class="games-grid" id="gamesGrid"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-bottom">
+            <p>&copy; 2026 KAPTENPEDIA. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
