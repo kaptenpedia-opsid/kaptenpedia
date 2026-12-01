@@ -6,144 +6,270 @@
     <title>Masuk / Daftar Member - KAPTENPEDIA</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-color: #0b0d12;
+        }
+        .auth-wrapper {
+            width: 100%;
+            max-width: 440px;
+            background: #14171f;
+            border: 1px solid #262b38;
+            border-radius: 16px;
+            padding: 36px 28px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .auth-brand {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            margin: 0 0 6px 0;
+        }
+        .auth-brand span {
+            color: #f59e0b;
+        }
+        .auth-subtitle {
+            color: #8b949e;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        .auth-tabs {
+            display: flex;
+            background: #0d0f14;
+            border: 1px solid #222632;
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 22px;
+        }
+        .auth-tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: transparent;
+            color: #8b949e;
+        }
+        .auth-tab-btn.active {
+            background: #f59e0b;
+            color: #0b0d12;
+        }
+        .auth-group {
+            margin-bottom: 16px;
+        }
+        .auth-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 7px;
+        }
+        .auth-input-wrap {
+            position: relative;
+        }
+        .auth-input {
+            width: 100%;
+            box-sizing: border-box;
+            background: #0d0f14;
+            border: 1px solid #262b38;
+            border-radius: 9px;
+            padding: 12px 14px;
+            color: #ffffff;
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .auth-input:focus {
+            border-color: #f59e0b;
+        }
+        .toggle-pass-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 0.95rem;
+            padding: 4px;
+        }
+        .toggle-pass-btn:hover {
+            color: #cbd5e1;
+        }
+        .auth-submit-btn {
+            width: 100%;
+            margin-top: 6px;
+            padding: 13px;
+            background: #f59e0b;
+            color: #0b0d12;
+            border: none;
+            border-radius: 9px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+        .auth-submit-btn:hover {
+            background: #d97706;
+        }
+        .auth-submit-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .auth-back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #8b949e;
+            font-size: 0.86rem;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .auth-back-link:hover {
+            color: #f59e0b;
+        }
+        .hidden {
+            display: none !important;
+        }
+    </style>
 </head>
 <body>
-    <header class="navbar">
-        <div class="container nav-top">
-            <div class="nav-top-inner">
-                <a href="index.html" class="logo">
-                    <img src="images/logo.png" alt="Logo" onerror="this.style.display='none'">
-                    <span class="logo-text">KAPTEN<span>PEDIA</span></span>
-                </a>
-                <div class="nav-right-actions" style="margin-left:auto;">
-                    <a href="index.html" class="btn-outline"><i class="fas fa-home"></i> Beranda</a>
+    <div class="auth-wrapper">
+        <div class="auth-header">
+            <h1 class="auth-brand">KAPTEN<span>PEDIA</span></h1>
+            <p class="auth-subtitle">Akses Member & Harga Reseller Termurah</p>
+        </div>
+
+        <div class="auth-tabs">
+            <button type="button" id="tabBtnLogin" class="auth-tab-btn active" onclick="gantiTabAuth('login')">Masuk</button>
+            <button type="button" id="tabBtnDaftar" class="auth-tab-btn" onclick="gantiTabAuth('daftar')">Daftar Akun</button>
+        </div>
+
+        <!-- FORM MASUK -->
+        <form id="formLogin" onsubmit="prosesLogin(event)">
+            <div class="auth-group">
+                <label>Username atau Email</label>
+                <input type="text" id="loginUser" class="auth-input" required placeholder="Masukkan username atau email">
+            </div>
+            <div class="auth-group">
+                <label>Password</label>
+                <div class="auth-input-wrap">
+                    <input type="password" id="loginPass" class="auth-input" style="padding-right:40px;" required placeholder="Masukkan password">
+                    <button type="button" class="toggle-pass-btn" onclick="togglePassword('loginPass', this)">
+                        <i class="fas fa-eye-slash"></i>
+                    </button>
                 </div>
             </div>
-        </div>
-    </header>
+            <button type="submit" id="btnSubmitLogin" class="auth-submit-btn">
+                <i class="fas fa-sign-in-alt"></i> Masuk Sekarang
+            </button>
+        </form>
 
-    <main class="container" style="max-width:440px; margin:48px auto;">
-        <div class="order-card">
-            <div style="display:flex; gap:8px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:12px;">
-                <button id="tabBtnLogin" onclick="gantiTabAuth('login')" class="btn-primary" style="flex:1; padding:10px;">Masuk</button>
-                <button id="tabBtnDaftar" onclick="gantiTabAuth('daftar')" class="btn-outline" style="flex:1; padding:10px;">Daftar Akun</button>
+        <!-- FORM DAFTAR AKUN -->
+        <form id="formDaftar" class="hidden" onsubmit="prosesDaftar(event)">
+            <div class="auth-group">
+                <label>Username</label>
+                <input type="text" id="regUsername" class="auth-input" required placeholder="Contoh: kapten_mlbb">
             </div>
+            <div class="auth-group">
+                <label>Email</label>
+                <input type="email" id="regEmail" class="auth-input" required placeholder="email@contoh.com">
+            </div>
+            <div class="auth-group">
+                <label>Nomor WhatsApp</label>
+                <input type="tel" id="regWa" class="auth-input" required placeholder="081234567890">
+            </div>
+            <div class="auth-group">
+                <label>Password</label>
+                <div class="auth-input-wrap">
+                    <input type="password" id="regPass" class="auth-input" style="padding-right:40px;" required placeholder="Minimal 6 karakter">
+                    <button type="button" class="toggle-pass-btn" onclick="togglePassword('regPass', this)">
+                        <i class="fas fa-eye-slash"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" id="btnSubmitDaftar" class="auth-submit-btn">
+                <i class="fas fa-user-plus"></i> Daftar Sekarang
+            </button>
+        </form>
 
-            <!-- FORM LOGIN -->
-            <form id="formLogin" onsubmit="prosesLoginLokal(event)">
-                <h2 style="font-size:1.2rem; margin-bottom:14px;">Masuk ke Akun Kaptenpedia</h2>
-                <div class="form-group" style="margin-bottom:12px;">
-                    <label>Email atau Username</label>
-                    <input type="text" id="loginUser" required placeholder="Masukkan email / username">
-                </div>
-                <div class="form-group" style="margin-bottom:18px;">
-                    <label>Password</label>
-                    <input type="password" id="loginPass" required placeholder="Masukkan password">
-                </div>
-                <button type="submit" id="btnSubmitLogin" class="btn-primary" style="width:100%; padding:12px;">Masuk Sekarang</button>
-            </form>
-
-            <!-- FORM DAFTAR -->
-            <form id="formDaftar" class="hidden" onsubmit="prosesDaftarLokal(event)">
-                <h2 style="font-size:1.2rem; margin-bottom:14px;">Daftar Member Baru</h2>
-                <div class="form-group" style="margin-bottom:12px;">
-                    <label>Username</label>
-                    <input type="text" id="regUsername" required placeholder="Contoh: kapten_mlbb">
-                </div>
-                <div class="form-group" style="margin-bottom:12px;">
-                    <label>Email</label>
-                    <input type="email" id="regEmail" required placeholder="email@contoh.com">
-                </div>
-                <div class="form-group" style="margin-bottom:12px;">
-                    <label>Nomor WhatsApp</label>
-                    <input type="tel" id="regWa" required placeholder="081234567890">
-                </div>
-                <div class="form-group" style="margin-bottom:18px;">
-                    <label>Password</label>
-                    <input type="password" id="regPass" required placeholder="Minimal 6 karakter">
-                </div>
-                <button type="submit" id="btnSubmitDaftar" class="btn-primary" style="width:100%; padding:12px;">Daftar Sekarang</button>
-            </form>
-        </div>
-    </main>
+        <a href="index.html" class="auth-back-link">&larr; Kembali ke Beranda</a>
+    </div>
 
     <script>
+        const SUPABASE_URL = "https://dlbhzdxjiqoyhikmrbqv.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_XORSh5eY6dyEkDsv1BcdVw_HDLJJQsg";
+        const sbHeaders = {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+        };
+
+        // Otomatis pakai phpMyAdmin jika diakses dari localhost/127.0.0.1, dan pakai Supabase jika diakses online
+        const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+
         function gantiTabAuth(mode) {
             const isLogin = mode === "login";
             document.getElementById("formLogin").classList.toggle("hidden", !isLogin);
             document.getElementById("formDaftar").classList.toggle("hidden", isLogin);
-            document.getElementById("tabBtnLogin").className = isLogin ? "btn-primary" : "btn-outline";
-            document.getElementById("tabBtnDaftar").className = !isLogin ? "btn-primary" : "btn-outline";
+            document.getElementById("tabBtnLogin").classList.toggle("active", isLogin);
+            document.getElementById("tabBtnDaftar").classList.toggle("active", !isLogin);
         }
 
-        async function prosesDaftarLokal(e) {
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector("i");
+            if (input.type === "password") {
+                input.type = "text";
+                icon.className = "fas fa-eye";
+            } else {
+                input.type = "password";
+                icon.className = "fas fa-eye-slash";
+            }
+        }
+
+        async function prosesDaftar(e) {
             e.preventDefault();
             const btn = document.getElementById("btnSubmitDaftar");
             btn.disabled = true;
-            btn.innerText = "Mendaftarkan...";
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Mendaftarkan...`;
 
             const payload = {
                 username: document.getElementById("regUsername").value.trim(),
                 email: document.getElementById("regEmail").value.trim(),
                 whatsapp: document.getElementById("regWa").value.trim(),
-                password: document.getElementById("regPass").value
+                password: document.getElementById("regPass").value,
+                role: "member"
             };
 
             try {
-                const res = await fetch("api/auth.php?action=register", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                });
-                const data = await res.json();
-
-                if (res.ok && data.status === "success") {
-                    alert("Pendaftaran berhasil! Data akun masuk ke phpMyAdmin.");
-                    gantiTabAuth("login");
-                } else {
-                    alert(data.message || "Gagal mendaftar.");
-                }
-            } catch (err) {
-                alert("Gagal terhubung ke api/auth.php. Pastikan Apache & MySQL di XAMPP menyala.");
-            } finally {
-                btn.disabled = false;
-                btn.innerText = "Daftar Sekarang";
-            }
-        }
-
-        async function prosesLoginLokal(e) {
-            e.preventDefault();
-            const btn = document.getElementById("btnSubmitLogin");
-            btn.disabled = true;
-            btn.innerText = "Memeriksa...";
-
-            const payload = {
-                user: document.getElementById("loginUser").value.trim(),
-                password: document.getElementById("loginPass").value
-            };
-
-            try {
-                const res = await fetch("api/auth.php?action=login", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                });
-                const data = await res.json();
-
-                if (res.ok && data.user) {
-                    localStorage.setItem("kapten_active_user", JSON.stringify(data.user));
-                    alert(`Selamat datang kembali, ${data.user.username}!`);
-                    window.location.href = data.user.role === "admin" ? "admin.html" : "index.html";
-                } else {
-                    alert(data.message || "Email/Username atau Password salah!");
-                }
-            } catch (err) {
-                alert("Gagal terhubung ke api/auth.php. Pastikan Apache & MySQL di XAMPP menyala.");
-            } finally {
-                btn.disabled = false;
-                btn.innerText = "Masuk Sekarang";
-            }
-        }
-    </script>
-</body>
-</html>
+                if (isLocalhost) {
+                    const res = await fetch("api/auth.php?action=register", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (!res.ok || data.status !== "success") {
+                        alert(data.message || "Gagal mendaftar ke phpMyAdmin.");
+                    } else {
+                        alert("Pendaftaran berhasil! Silakan masuk dengan akun Anda.");
