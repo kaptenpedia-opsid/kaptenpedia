@@ -109,6 +109,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (document.getElementById("adminOrderTable")) {
         loadAdminOrders();
     }
+    if (document.getElementById("daftarPesananSayaBox")) {
+        muatHalamanPesananSaya();
+    }
 
     // CEK STATUS LOGIN DI NAVBAR
     const activeUser = JSON.parse(localStorage.getItem("kapten_active_user") || "null");
@@ -116,6 +119,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (activeUser && navActions) {
         navActions.innerHTML = `
+            <a href="pesanan-saya.html" class="btn-outline" style="border-color:var(--primary); color:var(--primary);">
+                <i class="fas fa-receipt"></i> Pesanan Saya
+            </a>
             <a href="admin.html" class="btn-outline"><i class="fas fa-user-shield"></i> Admin</a>
             <span style="background:var(--bg-surface); border:1px solid var(--border); padding:7px 12px; border-radius:8px; font-size:0.84rem; font-weight:700; color:var(--primary);">
                 <i class="fas fa-user-circle"></i> ${activeUser.username}
@@ -247,7 +253,7 @@ function updateTotal() {
     else if (selectedNominal) el.innerText = formatRupiah(selectedNominal.price);
 }
 
-// SIMPAN PESANAN BARU KE SUPABASE
+// SIMPAN PESANAN BARU KE SUPABASE & ARAHKAN KE PESANAN PRIBADI
 async function prosesPesanan() {
     const userId = document.getElementById("userIdInput").value.trim();
     const zoneId = document.getElementById("zoneIdInput").value.trim();
@@ -286,6 +292,14 @@ async function prosesPesanan() {
         return;
     }
 
+    // Simpan daftar invoice milik pengguna ini ke perangkat agar riwayat pribadinya selalu muncul
+    const myInvoices = JSON.parse(localStorage.getItem("kapten_my_invoices") || "[]");
+    if (!myInvoices.includes(invoiceCode)) {
+        myInvoices.unshift(invoiceCode);
+        localStorage.setItem("kapten_my_invoices", JSON.stringify(myInvoices));
+    }
+
+    // Arahkan tombol "Cek Status Pesanan" langsung ke halaman pesanan akun sendiri dengan membawa kode invoice
     document.getElementById("invoiceBody").innerHTML = `
         <h2 style="text-align:center; color:var(--success); margin-bottom:12px;">Pesanan Berhasil Dibuat!</h2>
         <div class="invoice-row"><span>No. Invoice</span><b>${invoiceCode}</b></div>
@@ -293,12 +307,104 @@ async function prosesPesanan() {
         <div class="invoice-row"><span>Item</span><span>${payload.item_name}</span></div>
         <div class="invoice-row"><span>Pembayaran</span><span>${payload.payment_method}</span></div>
         <div class="invoice-row"><span>Total Bayar</span><b style="color:var(--primary);">${formatRupiah(total)}</b></div>
-        <a href="cek-transaksi.html" class="btn-primary" style="display:block; text-align:center; margin-top:16px; padding:12px;">Cek Status Pesanan</a>
+        <a href="pesanan-saya.html?invoice=${encodeURIComponent(invoiceCode)}" class="btn-primary" style="display:block; text-align:center; margin-top:16px; padding:12px;">
+            Cek Status Pesanan Saya
+        </a>
     `;
     document.getElementById("invoiceModal").classList.remove("hidden");
 }
 
-// --- LOGIKA CEK TRANSAKSI DARI SUPABASE ---
+// --- HALAMAN PESANAN SAYA (KHUSUS AKUN & INVOICE PENGGUNA SENDIRI) ---
+async function muatHalamanPesananSaya() {
+    const params = new URLSearchParams(window.location.search);
+    const invParam = params.get("invoice");
+    const activeUser = JSON.parse(localStorage.getItem("kapten_active_user") || "null");
+    const myInvoices = JSON.parse(localStorage.getItem("kapten_my_invoices") || "[]");
+
+    const detailBox = document.getElementById("detailPesananAktifBox");
+    const isiDetail = document.getElementById("isiDetailPesananAktif");
+    const listBox = document.getElementById("daftarPesananSayaBox");
+    const subJudul = document.getElementById("subJudulAkun");
+
+    if (activeUser) {
+        subJudul.innerHTML = `Akun: <b style="color:#fff;">${activeUser.username}</b> (${activeUser.whatsapp || "-"})`;
+    }
+
+    // 1. Jika ada parameter ?invoice=KPT-XXXX di URL, langsung tampilkan detail pesanan itu di bagian paling atas
+    const targetInvoice = invParam || (myInvoices.length > 0 ? myInvoices[0] : null);
+    if (targetInvoice) {
+        detailBox.classList.remove("hidden");
+        isiDetail.innerHTML = `<p style="color:var(--text-muted);">Mengambil status terbaru untuk <b>${targetInvoice}</b>...</p>`;
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?invoice=eq.${encodeURIComponent(targetInvoice)}&select=*`, {
+                headers: supabaseHeaders
+            });
+            const rows = await res.json();
+            if (rows.length > 0) {
+                isiDetail.innerHTML = renderDetailInvoice(rows[0]);
+            } else {
+                isiDetail.innerHTML = `<p style="color:#ef4444;">Data invoice <b>${targetInvoice}</b> tidak ditemukan di server.</p>`;
+            }
+        } catch (e) {
+            isiDetail.innerHTML = `<p style="color:#ef4444;">Gagal memuat detail pesanan.</p>`;
+        }
+    }
+
+    // 2. Muat semua riwayat pesanan milik akun ini saja (berdasarkan nomor WA akun login atau invoice milik perangkat ini)
+    try {
+        let queryUrl = "";
+        if (activeUser && activeUser.whatsapp) {
+            queryUrl = `${SUPABASE_URL}/rest/v1/orders?whatsapp=eq.${encodeURIComponent(activeUser.whatsapp)}&select=*&order=id.desc`;
+        } else if (myInvoices.length > 0) {
+            const listStr = myInvoices.map(i => `"${i}"`).join(",");
+            queryUrl = `${SUPABASE_URL}/rest/v1/orders?invoice=in.(${encodeURIComponent(listStr)})&select=*&order=id.desc`;
+        } else {
+            listBox.innerHTML = `
+                <p style="color:var(--text-muted); margin-bottom:12px;">Kamu belum memiliki riwayat pesanan di akun ini.</p>
+                <a href="index.html" class="btn-primary" style="display:inline-block; padding:10px 16px;">Mulai Top Up Sekarang</a>
+            `;
+            return;
+        }
+
+        const resList = await fetch(queryUrl, { headers: supabaseHeaders });
+        const orders = await resList.json();
+
+        if (!orders || orders.length === 0) {
+            listBox.innerHTML = `
+                <p style="color:var(--text-muted); margin-bottom:12px;">Belum ada riwayat pesanan untuk akun ini.</p>
+                <a href="index.html" class="btn-primary" style="display:inline-block; padding:10px 16px;">Mulai Top Up Sekarang</a>
+            `;
+            return;
+        }
+
+        listBox.innerHTML = orders.map(o => {
+            let badgeColor = "#f59e0b";
+            if (o.status === "SUKSES") badgeColor = "#10b981";
+            else if (o.status === "BATAL") badgeColor = "#ef4444";
+            else if (o.status === "PROSES") badgeColor = "#3b82f6";
+
+            return `
+                <a href="pesanan-saya.html?invoice=${encodeURIComponent(o.invoice)}" style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-body); border:1px solid var(--border); padding:14px; border-radius:10px; margin-bottom:10px; transition:0.2s;">
+                    <div>
+                        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:3px;">${o.invoice} • ${o.game_title}</div>
+                        <div style="font-weight:700; font-size:0.95rem; color:#fff;">${o.item_name}</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">ID: ${o.user_id_game} (${o.zone_id_game})</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-weight:800; color:var(--primary); font-size:0.95rem; margin-bottom:5px;">${formatRupiah(o.total_price)}</div>
+                        <span style="background:${badgeColor}22; color:${badgeColor}; border:1px solid ${badgeColor}; padding:3px 9px; border-radius:999px; font-size:0.74rem; font-weight:700;">
+                            ${o.status}
+                        </span>
+                    </div>
+                </a>
+            `;
+        }).join("");
+    } catch (e) {
+        listBox.innerHTML = `<p style="color:#ef4444;">Gagal memuat riwayat pesanan.</p>`;
+    }
+}
+
+// --- LOGIKA CEK TRANSAKSI MANUAL ---
 async function cariTransaksi() {
     const inv = document.getElementById("inputInvoiceCari").value.trim();
     const box = document.getElementById("hasilTransaksiBox");
@@ -323,14 +429,19 @@ async function cariTransaksi() {
 }
 
 function renderDetailInvoice(d) {
+    let statusColor = "var(--primary)";
+    if (d.status === "SUKSES") statusColor = "#10b981";
+    else if (d.status === "BATAL") statusColor = "#ef4444";
+
     return `
         <div style="background:var(--bg-body); padding:16px; border-radius:10px; border:1px solid var(--border);">
             <div class="invoice-row"><span>No. Invoice</span><b>${d.invoice}</b></div>
             <div class="invoice-row"><span>Game</span><span>${d.game_title}</span></div>
             <div class="invoice-row"><span>ID Akun</span><span>${d.user_id_game} (${d.zone_id_game})</span></div>
             <div class="invoice-row"><span>Item</span><span>${d.item_name}</span></div>
+            <div class="invoice-row"><span>Pembayaran</span><span>${d.payment_method || "-"}</span></div>
             <div class="invoice-row"><span>Total</span><b>${formatRupiah(d.total_price)}</b></div>
-            <div class="invoice-row"><span>Status</span><b style="color:var(--primary);">${d.status}</b></div>
+            <div class="invoice-row"><span>Status</span><b style="color:${statusColor};">${d.status}</b></div>
         </div>
     `;
 }
