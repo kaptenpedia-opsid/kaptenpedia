@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesanan Saya - KAPTENPEDIA</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-top">
+            <div class="nav-top-inner">
+                <a href="index.html" class="logo">
+                    <img src="images/logo.png" alt="Logo" onerror="this.style.display='none'">
+                    <span class="logo-text">KAPTEN<span>PEDIA</span></span>
+                </a>
+                <div class="nav-right-actions" style="margin-left:auto;">
+                    <a href="index.html" class="btn-outline"><i class="fas fa-home"></i> Beranda</a>
+                </div>
+            </div>
+        </div>
+        <div class="container nav-bottom">
+            <div class="nav-bottom-inner">
+                <a href="index.html" class="nav-menu"><i class="fas fa-gamepad"></i> Topup</a>
+                <a href="pesanan-saya.html" class="nav-menu active"><i class="fas fa-receipt"></i> Pesanan Saya</a>
+                <a href="cek-transaksi.html" class="nav-menu"><i class="fas fa-search-dollar"></i> Cek Invoice</a>
+                <a href="leaderboard.html" class="nav-menu"><i class="fas fa-trophy"></i> Leaderboard</a>
+                <a href="kalkulator.html" class="nav-menu"><i class="fas fa-calculator"></i> Kalkulator MLBB</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="max-width:720px; margin:32px auto;">
+        <!-- BOX DETAIL PESANAN TERBARU / YANG BARU SAJA DIKLIK -->
+        <div id="detailPesananAktifBox" class="order-card hidden" style="margin-bottom:24px; border-color:var(--primary);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h2 style="font-size:1.15rem; margin:0; color:var(--primary);">
+                    <i class="fas fa-file-invoice"></i> Detail Pesanan Anda
+                </h2>
+                <button onclick="muatHalamanPesananSaya()" class="btn-outline" style="padding:5px 10px; font-size:0.78rem;">
+                    <i class="fas fa-sync-alt"></i> Refresh Status
+                </button>
+            </div>
+            <div id="isiDetailPesananAktif"></div>
+        </div>
+
+        <!-- DAFTAR RIWAYAT PESANAN MILIK AKUN INI -->
+        <div class="order-card">
+            <h2 style="font-size:1.15rem; margin-bottom:6px;">
+                <i class="fas fa-history" style="color:var(--primary);"></i> Riwayat Pesanan Saya
+            </h2>
+            <p id="subJudulAkun" style="color:var(--text-muted); font-size:0.85rem; margin-bottom:18px;">
+                Menampilkan transaksi milik akun Anda.
+            </p>
+            <div id="daftarPesananSayaBox">
+                <p style="color:var(--text-muted);">Memuat riwayat pesanan Anda...</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
