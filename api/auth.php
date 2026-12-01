@@ -1,50 +1,48 @@
 <?php
-require 'koneksi.php';
+require_once "koneksi.php";
 
-$data = json_decode(file_get_contents("php://input"), true);
-$action = $data['action'] ?? '';
+$input  = json_decode(file_get_contents("php://input"), true);
+$action = $_GET["action"] ?? "";
 
-if ($action === 'register') {
-    $nama     = mysqli_real_escape_string($conn, $data['nama']);
-    $username = mysqli_real_escape_string($conn, $data['username']);
-    $email    = mysqli_real_escape_string($conn, $data['email']);
-    $wa       = mysqli_real_escape_string($conn, $data['whatsapp']);
-    $pass     = password_hash($data['password'], PASSWORD_DEFAULT);
+if ($action === "register") {
+    $username = mysqli_real_escape_string($conn, $input["username"]);
+    $email    = mysqli_real_escape_string($conn, $input["email"]);
+    $wa       = mysqli_real_escape_string($conn, $input["whatsapp"]);
+    $password = mysqli_real_escape_string($conn, $input["password"]);
 
-    $cek = mysqli_query($conn, "SELECT id FROM users WHERE username='$username' OR email='$email'");
+    $cek = mysqli_query($conn, "SELECT id FROM users WHERE email='$email' LIMIT 1");
     if (mysqli_num_rows($cek) > 0) {
-        echo json_encode(["status" => "error", "message" => "Username atau Email sudah terdaftar!"]);
+        http_response_code(400);
+        echo json_encode(["status" => "error", "message" => "Email sudah terdaftar."]);
         exit;
     }
 
-    $query = "INSERT INTO users (nama_lengkap, username, email, whatsapp, password) VALUES ('$nama', '$username', '$email', '$wa', '$pass')";
-    if (mysqli_query($conn, $query)) {
-        echo json_encode(["status" => "success", "message" => "Pendaftaran berhasil! Silakan login."]);
+    $sql = "INSERT INTO users (username, email, whatsapp, password, role)
+            VALUES ('$username', '$email', '$wa', '$password', 'member')";
+
+    if (mysqli_query($conn, $sql)) {
+        echo json_encode(["status" => "success"]);
     } else {
+        http_response_code(400);
         echo json_encode(["status" => "error", "message" => mysqli_error($conn)]);
     }
+    exit;
+}
 
-} elseif ($action === 'login') {
-    $userInput = mysqli_real_escape_string($conn, $data['userInput']);
-    $password  = $data['password'];
+if ($action === "login") {
+    $user = mysqli_real_escape_string($conn, $input["user"]);
+    $pass = mysqli_real_escape_string($conn, $input["password"]);
 
-    $res = mysqli_query($conn, "SELECT * FROM users WHERE username='$userInput' OR email='$userInput' LIMIT 1");
+    $sql = "SELECT id, username, email, whatsapp, role FROM users
+            WHERE (email='$user' OR username='$user') AND password='$pass' LIMIT 1";
+    $res = mysqli_query($conn, $sql);
+
     if ($row = mysqli_fetch_assoc($res)) {
-        if (password_verify($password, $row['password'])) {
-            echo json_encode([
-                "status" => "success",
-                "user" => [
-                    "nama" => $row['nama_lengkap'],
-                    "username" => $row['username'],
-                    "email" => $row['email'],
-                    "whatsapp" => $row['whatsapp']
-                ]
-            ]);
-        } else {
-            echo json_encode(["status" => "error", "message" => "Password salah!"]);
-        }
+        echo json_encode(["status" => "success", "user" => $row]);
     } else {
-        echo json_encode(["status" => "error", "message" => "Akun tidak ditemukan! Silakan daftar terlebih dahulu."]);
+        http_response_code(401);
+        echo json_encode(["status" => "error", "message" => "Email/Username atau Password salah!"]);
     }
+    exit;
 }
 ?>
