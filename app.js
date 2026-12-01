@@ -1,3 +1,16 @@
+// ==========================================
+// KONFIGURASI DATABASE ONLINE SUPABASE
+// ==========================================
+const SUPABASE_URL = "https://dlbhzdxjiqoyhikmrbqv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XORSh5eY6dyEkDsv1BcdVw_HDLJJQsg";
+
+const supabaseHeaders = {
+    "apikey": SUPABASE_KEY,
+    "Authorization": `Bearer ${SUPABASE_KEY}`,
+    "Content-Type": "application/json",
+    "Prefer": "return=representation"
+};
+
 const gamesData = [
     {
         id: "wdp", title: "WDP Mobile Legends", publisher: "Moonton", category: "mlbb-spec", popular: true, image: "images/wdp.jpg", hasZoneId: true,
@@ -96,7 +109,36 @@ document.addEventListener("DOMContentLoaded", () => {
     if (document.getElementById("adminOrderTable")) {
         loadAdminOrders();
     }
+
+    // CEK STATUS LOGIN DI NAVBAR
+    const activeUser = JSON.parse(localStorage.getItem("kapten_active_user") || "null");
+    const navActions = document.querySelector(".nav-right-actions");
+
+    if (activeUser && navActions) {
+        navActions.innerHTML = `
+            <a href="admin.html" class="btn-outline"><i class="fas fa-user-shield"></i> Admin</a>
+            <span style="background:var(--bg-surface); border:1px solid var(--border); padding:7px 12px; border-radius:8px; font-size:0.84rem; font-weight:700; color:var(--primary);">
+                <i class="fas fa-user-circle"></i> ${activeUser.username}
+            </span>
+            <button onclick="logoutMember()" class="btn-outline" style="border-color:#ef4444; color:#ef4444;">
+                <i class="fas fa-sign-out-alt"></i> Keluar
+            </button>
+        `;
+    }
+
+    // Isi otomatis nomor WhatsApp di halaman order jika sudah login
+    const waField = document.getElementById("waInput");
+    if (activeUser && waField && activeUser.whatsapp) {
+        waField.value = activeUser.whatsapp;
+    }
 });
+
+function logoutMember() {
+    if (confirm("Yakin ingin keluar dari akun?")) {
+        localStorage.removeItem("kapten_active_user");
+        window.location.reload();
+    }
+}
 
 // --- LOGIKA BERANDA ---
 let currentSlide = 0;
@@ -205,6 +247,7 @@ function updateTotal() {
     else if (selectedNominal) el.innerText = formatRupiah(selectedNominal.price);
 }
 
+// SIMPAN PESANAN BARU KE SUPABASE
 async function prosesPesanan() {
     const userId = document.getElementById("userIdInput").value.trim();
     const zoneId = document.getElementById("zoneIdInput").value.trim();
@@ -216,65 +259,67 @@ async function prosesPesanan() {
     }
 
     const total = selectedNominal.price + selectedPayment.fee;
+    const invoiceCode = "KPT-" + Math.floor(100000 + Math.random() * 900000);
+
     const payload = {
-        game: activeGame.title,
-        userId: userId,
-        zoneId: activeGame.hasZoneId ? zoneId : "-",
-        item: selectedNominal.name,
-        payment: selectedPayment.name,
-        total: total,
-        whatsapp: wa
+        invoice: invoiceCode,
+        game_title: activeGame.title,
+        user_id_game: userId,
+        zone_id_game: activeGame.hasZoneId ? zoneId : "-",
+        item_name: selectedNominal.name,
+        payment_method: selectedPayment.name,
+        total_price: total,
+        whatsapp: wa,
+        status: "PENDING"
     };
 
-    let invoiceCode = "KPT-" + Math.floor(100000 + Math.random() * 900000);
     try {
-        const res = await fetch("api/buat_order.php", {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: supabaseHeaders,
             body: JSON.stringify(payload)
         });
-        const data = await res.json();
-        if (data.status === "success") invoiceCode = data.invoice;
-    } catch (e) {
-        // Fallback simpan ke localStorage jika dijalankan tanpa server PHP
-        const localOrders = JSON.parse(localStorage.getItem("kapten_orders") || "[]");
-        localOrders.unshift({ id: Date.now(), invoice: invoiceCode, game_title: payload.game, user_id_game: payload.userId, zone_id_game: payload.zoneId, item_name: payload.item, total_price: payload.total, status: "PENDING" });
-        localStorage.setItem("kapten_orders", JSON.stringify(localOrders));
+
+        if (!res.ok) throw new Error("Gagal mengirim ke Supabase");
+    } catch (err) {
+        alert("Gagal menyimpan pesanan ke database Supabase. Pastikan tabel 'orders' sudah dibuat di SQL Editor Supabase Anda.");
+        return;
     }
 
     document.getElementById("invoiceBody").innerHTML = `
         <h2 style="text-align:center; color:var(--success); margin-bottom:12px;">Pesanan Berhasil Dibuat!</h2>
         <div class="invoice-row"><span>No. Invoice</span><b>${invoiceCode}</b></div>
-        <div class="invoice-row"><span>Game</span><span>${payload.game}</span></div>
-        <div class="invoice-row"><span>Item</span><span>${payload.item}</span></div>
-        <div class="invoice-row"><span>Pembayaran</span><span>${payload.payment}</span></div>
+        <div class="invoice-row"><span>Game</span><span>${payload.game_title}</span></div>
+        <div class="invoice-row"><span>Item</span><span>${payload.item_name}</span></div>
+        <div class="invoice-row"><span>Pembayaran</span><span>${payload.payment_method}</span></div>
         <div class="invoice-row"><span>Total Bayar</span><b style="color:var(--primary);">${formatRupiah(total)}</b></div>
         <a href="cek-transaksi.html" class="btn-primary" style="display:block; text-align:center; margin-top:16px; padding:12px;">Cek Status Pesanan</a>
     `;
     document.getElementById("invoiceModal").classList.remove("hidden");
 }
 
-// --- LOGIKA CEK TRANSAKSI ---
+// --- LOGIKA CEK TRANSAKSI DARI SUPABASE ---
 async function cariTransaksi() {
     const inv = document.getElementById("inputInvoiceCari").value.trim();
     const box = document.getElementById("hasilTransaksiBox");
     if (!inv) return;
 
-    try {
-        const res = await fetch(`api/cek_order.php?invoice=${encodeURIComponent(inv)}`);
-        const json = await res.json();
-        if (json.status === "success") {
-            const d = json.data;
-            box.innerHTML = renderDetailInvoice(d);
-            return;
-        }
-    } catch (e) {}
+    box.innerHTML = `<p style="color:var(--text-muted);">Mencari pesanan...</p>`;
 
-    // Fallback localStorage
-    const localOrders = JSON.parse(localStorage.getItem("kapten_orders") || "[]");
-    const found = localOrders.find(o => o.invoice === inv);
-    if (found) box.innerHTML = renderDetailInvoice(found);
-    else box.innerHTML = `<p style="color:#ef4444;">Nomor Invoice <b>${inv}</b> tidak ditemukan.</p>`;
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?invoice=eq.${encodeURIComponent(inv)}&select=*`, {
+            headers: supabaseHeaders
+        });
+        const data = await res.json();
+
+        if (data.length > 0) {
+            box.innerHTML = renderDetailInvoice(data[0]);
+        } else {
+            box.innerHTML = `<p style="color:#ef4444;">Nomor Invoice <b>${inv}</b> tidak ditemukan.</p>`;
+        }
+    } catch (err) {
+        box.innerHTML = `<p style="color:#ef4444;">Gagal mengambil data dari database.</p>`;
+    }
 }
 
 function renderDetailInvoice(d) {
@@ -319,87 +364,54 @@ function hitungMagicWheel() {
     document.getElementById("outMW").innerText = dm.toLocaleString("id-ID") + " Diamonds";
 }
 
-// --- LOGIKA ADMIN PANEL ---
+// --- LOGIKA ADMIN PANEL DARI SUPABASE ---
 async function loadAdminOrders() {
     const tbody = document.getElementById("adminOrderTable");
-    let orders = [];
+    tbody.innerHTML = `<tr><td colspan="7" style="padding:14px;">Memuat data dari Supabase...</td></tr>`;
+
     try {
-        const res = await fetch("api/admin_api.php");
-        const json = await res.json();
-        if (json.status === "success") orders = json.orders;
-    } catch (e) {
-        orders = JSON.parse(localStorage.getItem("kapten_orders") || "[]");
-    }
-
-    if (!orders.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="padding:14px; color:var(--text-muted);">Belum ada pesanan masuk.</td></tr>`;
-        return;
-    }
-
-    tbody.innerHTML = orders.map(o => `
-        <tr style="border-bottom:1px solid var(--border);">
-            <td style="padding:10px;"><b>${o.invoice}</b></td>
-            <td style="padding:10px;">${o.game_title}</td>
-            <td style="padding:10px;">${o.user_id_game} (${o.zone_id_game})</td>
-            <td style="padding:10px;">${o.item_name}</td>
-            <td style="padding:10px; color:var(--primary); font-weight:700;">${formatRupiah(o.total_price)}</td>
-            <td style="padding:10px;"><b>${o.status}</b></td>
-            <td style="padding:10px;">
-                <select onchange="ubahStatusOrder(${o.id}, '${o.invoice}', this.value)" style="background:var(--bg-body); color:#fff; border:1px solid var(--border); padding:5px; border-radius:6px;">
-                    <option value="PENDING" ${o.status==='PENDING'?'selected':''}>PENDING</option>
-                    <option value="PROSES" ${o.status==='PROSES'?'selected':''}>PROSES</option>
-                    <option value="SUKSES" ${o.status==='SUKSES'?'selected':''}>SUKSES</option>
-                    <option value="BATAL" ${o.status==='BATAL'?'selected':''}>BATAL</option>
-                </select>
-            </td>
-        </tr>
-    `).join("");
-}
-
-async function ubahStatusOrder(id, invoice, status) {
-    try {
-        await fetch("api/admin_api.php", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: id, status: status })
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=id.desc`, {
+            headers: supabaseHeaders
         });
-    } catch (e) {
-        const localOrders = JSON.parse(localStorage.getItem("kapten_orders") || "[]");
-        const idx = localOrders.findIndex(o => o.invoice === invoice);
-        if (idx !== -1) {
-            localOrders[idx].status = status;
-            localStorage.setItem("kapten_orders", JSON.stringify(localOrders));
+        const orders = await res.json();
+
+        if (!orders.length) {
+            tbody.innerHTML = `<tr><td colspan="7" style="padding:14px; color:var(--text-muted);">Belum ada pesanan masuk.</td></tr>`;
+            return;
         }
+
+        tbody.innerHTML = orders.map(o => `
+            <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px;"><b>${o.invoice}</b></td>
+                <td style="padding:10px;">${o.game_title}</td>
+                <td style="padding:10px;">${o.user_id_game} (${o.zone_id_game})</td>
+                <td style="padding:10px;">${o.item_name}</td>
+                <td style="padding:10px; color:var(--primary); font-weight:700;">${formatRupiah(o.total_price)}</td>
+                <td style="padding:10px;"><b>${o.status}</b></td>
+                <td style="padding:10px;">
+                    <select onchange="ubahStatusOrder(${o.id}, '${o.invoice}', this.value)" style="background:var(--bg-body); color:#fff; border:1px solid var(--border); padding:5px; border-radius:6px;">
+                        <option value="PENDING" ${o.status==='PENDING'?'selected':''}>PENDING</option>
+                        <option value="PROSES" ${o.status==='PROSES'?'selected':''}>PROSES</option>
+                        <option value="SUKSES" ${o.status==='SUKSES'?'selected':''}>SUKSES</option>
+                        <option value="BATAL" ${o.status==='BATAL'?'selected':''}>BATAL</option>
+                    </select>
+                </td>
+            </tr>
+        `).join("");
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" style="padding:14px; color:#ef4444;">Gagal memuat data dari Supabase.</td></tr>`;
     }
-    alert(`Status invoice ${invoice} diubah menjadi ${status}`);
 }
-// --- CEK STATUS LOGIN DI NAVBAR ---
-document.addEventListener("DOMContentLoaded", () => {
-    const activeUser = JSON.parse(localStorage.getItem("kapten_active_user") || "null");
-    const navActions = document.querySelector(".nav-right-actions");
 
-    if (activeUser && navActions) {
-        navActions.innerHTML = `
-            <a href="admin.html" class="btn-outline"><i class="fas fa-user-shield"></i> Admin</a>
-            <span style="background:var(--bg-surface); border:1px solid var(--border); padding:7px 12px; border-radius:8px; font-size:0.84rem; font-weight:700; color:var(--primary);">
-                <i class="fas fa-user-circle"></i> ${activeUser.username}
-            </span>
-            <button onclick="logoutMember()" class="btn-outline" style="border-color:#ef4444; color:#ef4444;">
-                <i class="fas fa-sign-out-alt"></i> Keluar
-            </button>
-        `;
-    }
-
-    // Isi otomatis nomor WhatsApp di halaman order jika sudah login
-    const waField = document.getElementById("waInput");
-    if (activeUser && waField && activeUser.whatsapp) {
-        waField.value = activeUser.whatsapp;
-    }
-});
-
-function logoutMember() {
-    if (confirm("Yakin ingin keluar dari akun?")) {
-        localStorage.removeItem("kapten_active_user");
-        window.location.reload();
+async function ubahStatusOrder(id, invoice, statusBaru) {
+    try {
+        await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}`, {
+            method: "PATCH",
+            headers: supabaseHeaders,
+            body: JSON.stringify({ status: statusBaru })
+        });
+        alert(`Status invoice ${invoice} berhasil diubah menjadi ${statusBaru}!`);
+    } catch (err) {
+        alert("Gagal mengubah status pesanan.");
     }
 }
